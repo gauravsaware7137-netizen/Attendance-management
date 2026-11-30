@@ -158,10 +158,14 @@ class _EmployeeMonthlyAttendanceSheetState
     );
 
     if (!context.mounted) return;
-    await PdfExportService.printOrSharePdf(
+    final filename = 'Payslip_${widget.employee.name.replaceAll(' ', '_')}_${_currentMonth.year}_${_currentMonth.month}.pdf';
+    final monthName = AppDateUtils.getMonthName(_currentMonth.month);
+    PdfExportService.showPdfExportSheet(
       context: context,
       bytes: pdfBytes,
-      filename: 'Payslip_${widget.employee.name.replaceAll(' ', '_')}_${_currentMonth.year}_${_currentMonth.month}.pdf',
+      filename: filename,
+      documentTitle: 'Salary Payslip • $monthName ${_currentMonth.year}',
+      documentSubtitle: '${widget.employee.name} • Net Payable: ₹${netPayable.toStringAsFixed(0)}',
     );
   }
 

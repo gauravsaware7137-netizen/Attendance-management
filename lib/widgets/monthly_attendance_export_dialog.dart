@@ -1,10 +1,9 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/attendance_record.dart';
 import '../models/employee.dart';
 import '../providers/admin_provider.dart';
+import '../services/file_download_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 
@@ -144,40 +143,11 @@ class _MonthlyAttendanceExportSheetState
     // Always copy to clipboard for quick access
     await Clipboard.setData(ClipboardData(text: _generatedCsv));
 
-    String? savedFilePath;
-    if (!kIsWeb) {
-      try {
-        Directory? targetDir;
-        if (Platform.isWindows) {
-          final profile = Platform.environment['USERPROFILE'];
-          if (profile != null) {
-            final dl = Directory('$profile\\Downloads');
-            if (await dl.exists()) targetDir = dl;
-          }
-        } else if (Platform.isAndroid) {
-          final dl = Directory('/storage/emulated/0/Download');
-          if (await dl.exists()) {
-            targetDir = dl;
-          } else {
-            final sdDl = Directory('/sdcard/Download');
-            if (await sdDl.exists()) targetDir = sdDl;
-          }
-        } else if (Platform.isMacOS || Platform.isLinux) {
-          final home = Platform.environment['HOME'];
-          if (home != null) {
-            final dl = Directory('$home/Downloads');
-            if (await dl.exists()) targetDir = dl;
-          }
-        }
-
-        targetDir ??= Directory.current;
-        final file = File('${targetDir.path}${Platform.pathSeparator}$filename');
-        await file.writeAsString(_generatedCsv);
-        savedFilePath = file.path;
-      } catch (e) {
-        debugPrint('File save exception: $e');
-      }
-    }
+    // Save directly to Downloads folder
+    final savedFilePath = await FileDownloadService.saveTextFile(
+      text: _generatedCsv,
+      filename: filename,
+    );
 
     if (!mounted) return;
     Navigator.pop(context);
@@ -191,7 +161,7 @@ class _MonthlyAttendanceExportSheetState
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Downloaded: $filename to Downloads folder & copied to clipboard!',
+                  'Downloaded: $filename to Downloads folder!',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -200,6 +170,11 @@ class _MonthlyAttendanceExportSheetState
           backgroundColor: AppTheme.success,
           duration: const Duration(seconds: 4),
           behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'OPEN',
+            textColor: Colors.white,
+            onPressed: () => FileDownloadService.openFile(savedFilePath),
+          ),
         ),
       );
     } else {

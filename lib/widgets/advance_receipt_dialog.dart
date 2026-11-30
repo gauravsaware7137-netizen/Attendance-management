@@ -261,11 +261,14 @@ void showAdvanceReceiptDialog({
               companyName: compName,
               companyAddress: compAddr,
             );
+            final filename = 'Advance_Receipt_${employee.name.replaceAll(' ', '_')}_${payment.id}.pdf';
             if (context.mounted) {
-              await PdfExportService.printOrSharePdf(
+              PdfExportService.showPdfExportSheet(
                 context: context,
                 bytes: pdfBytes,
-                filename: 'Advance_Receipt_${employee.name.replaceAll(' ', '_')}_${payment.id}.pdf',
+                filename: filename,
+                documentTitle: 'Salary Advance Receipt',
+                documentSubtitle: '${employee.name} • Amount: ₹${payment.amount.toStringAsFixed(0)}',
               );
             }
           },
