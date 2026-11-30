@@ -35,6 +35,7 @@ migrate_working_dir/
 .gradle/
 **/android/.gradle/
 local.properties
+push_to_github.bat
 /coverage/
 
 # Symbolication related
