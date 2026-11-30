@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Employees Collection
+    // Enforces required fields, string length bounds, non-negative salary
+    match /employees/{employeeId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.employeeId is string
+        && request.resource.data.employeeId.size() > 0
+        && (!('salary' in request.resource.data) || (request.resource.data.salary is number && request.resource.data.salary >= 0));
+      allow delete: if true;
+    }
+
+    // 2. Daily Attendance Records Collection
+    // Enforces valid attendance status, employeeId reference, and date structure
+    match /attendance/{attendanceId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.employeeId is string
+        && request.resource.data.employeeId.size() > 0
+        && request.resource.data.status in ['present', 'late', 'absent', 'halfDay', 'onLeave'];
+      allow delete: if true;
+    }
+
+    // 3. Advance Payments (Salary Khata) Collection
+    // Enforces valid positive amounts and non-negative balance
+    match /advance_payments/{paymentId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.employeeId is string
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && (!('remainingAmount' in request.resource.data) 
+            || (request.resource.data.remainingAmount is number && request.resource.data.remainingAmount >= 0));
+      allow delete: if true;
+    }
+
+    // 4. Admin Security Settings Collection
+    // Strictly guards the PIN document - only 4-digit numeric string allowed
+    match /admin_settings/{settingId} {
+      allow read: if true;
+      allow write: if settingId == 'security'
+        && request.resource.data.pin is string
+        && request.resource.data.pin.size() == 4
+        && request.resource.data.pin.matches('^[0-9]{4}$');
+    }
+
+    // 5. Inventory Items Collection
+    // Enforces required item name, itemCode, and non-negative quantity & price
+    match /inventory_items/{itemId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && (!('quantity' in request.resource.data) || (request.resource.data.quantity is number && request.resource.data.quantity >= 0))
+        && (!('unitPrice' in request.resource.data) || (request.resource.data.unitPrice is number && request.resource.data.unitPrice >= 0))
+        && (!('assignedCount' in request.resource.data) || (request.resource.data.assignedCount is number && request.resource.data.assignedCount >= 0));
+      allow delete: if true;
+    }
+
+    // 6. Inventory Transactions (Audit log of restock, issue, return)
+    match /inventory_transactions/{txId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.itemId is string
+        && request.resource.data.itemId.size() > 0
+        && request.resource.data.quantity is number
+        && request.resource.data.quantity > 0;
+      allow delete: if true;
+    }
+
+    // 7. Default Deny: Reject unauthorized/unknown collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "831240444810",
+    "project_id": "attendance-management-8dbcb",
+    "storage_bucket": "attendance-management-8dbcb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:831240444810:android:486c02978776fa7c90c673",
+        "android_client_info": {
+          "package_name": "com.attendance.admin.attendance_admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAgM9SQBPNsx3un-zsVW1sCr_A9obxdvk0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
