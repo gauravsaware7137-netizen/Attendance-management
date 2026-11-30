@@ -1,8 +1,9 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/inventory_item.dart';
 import '../providers/admin_provider.dart';
-import '../services/file_download_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 
@@ -101,11 +102,40 @@ class _StockReportDownloadSheetState extends State<_StockReportDownloadSheet> {
     // Copy to clipboard
     await Clipboard.setData(ClipboardData(text: csvData));
 
-    // Save directly to Downloads folder
-    final savedFilePath = await FileDownloadService.saveTextFile(
-      text: csvData,
-      filename: filename,
-    );
+    String? savedFilePath;
+    if (!kIsWeb) {
+      try {
+        Directory? targetDir;
+        if (Platform.isWindows) {
+          final profile = Platform.environment['USERPROFILE'];
+          if (profile != null) {
+            final dl = Directory('$profile\\Downloads');
+            if (await dl.exists()) targetDir = dl;
+          }
+        } else if (Platform.isAndroid) {
+          final dl = Directory('/storage/emulated/0/Download');
+          if (await dl.exists()) {
+            targetDir = dl;
+          } else {
+            final sdDl = Directory('/sdcard/Download');
+            if (await sdDl.exists()) targetDir = sdDl;
+          }
+        } else if (Platform.isMacOS || Platform.isLinux) {
+          final home = Platform.environment['HOME'];
+          if (home != null) {
+            final dl = Directory('$home/Downloads');
+            if (await dl.exists()) targetDir = dl;
+          }
+        }
+
+        targetDir ??= Directory.current;
+        final file = File('${targetDir.path}${Platform.pathSeparator}$filename');
+        await file.writeAsString(csvData);
+        savedFilePath = file.path;
+      } catch (e) {
+        debugPrint('Stock report save exception: $e');
+      }
+    }
 
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -120,7 +150,7 @@ class _StockReportDownloadSheetState extends State<_StockReportDownloadSheet> {
             Expanded(
               child: Text(
                 savedFilePath != null
-                    ? 'Saved: $filename to Downloads folder!'
+                    ? 'Saved: $filename to Downloads & copied to clipboard!'
                     : 'Report copied to clipboard! (Ready to paste in Excel / Sheets)',
                 style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
               ),
@@ -130,13 +160,6 @@ class _StockReportDownloadSheetState extends State<_StockReportDownloadSheet> {
         backgroundColor: const Color(0xFF16A34A),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
-        action: savedFilePath != null
-            ? SnackBarAction(
-                label: 'OPEN',
-                textColor: Colors.white,
-                onPressed: () => FileDownloadService.openFile(savedFilePath),
-              )
-            : null,
       ),
     );
   }

@@ -190,15 +190,10 @@ class _InventoryActionSheetState extends State<_InventoryActionSheet> {
                 transaction: tx,
                 item: widget.item,
               );
-              if (context.mounted) {
-                PdfExportService.showPdfExportSheet(
-                  context: context,
-                  bytes: pdfBytes,
-                  filename: 'Stock_Receipt_${tx.id}.pdf',
-                  documentTitle: 'Stock Receipt • ${widget.item.name}',
-                  documentSubtitle: 'Tx #${tx.id} • ${tx.type.name.toUpperCase()} ${tx.quantity} ${widget.item.unit}',
-                );
-              }
+              await PdfExportService.printOrSharePdf(
+                bytes: pdfBytes,
+                filename: 'Stock_Receipt_${tx.id}.pdf',
+              );
             },
           ),
         ),

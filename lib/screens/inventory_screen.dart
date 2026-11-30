@@ -730,12 +730,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 companyAddress: provider.companyAddress,
               );
               if (context.mounted) {
-                PdfExportService.showPdfExportSheet(
+                await PdfExportService.printOrSharePdf(
                   context: context,
                   bytes: pdfBytes,
                   filename: 'Stock_Receipt_${tx.id}.pdf',
-                  documentTitle: 'Stock Receipt • ${item.name}',
-                  documentSubtitle: 'Tx #${tx.id} • ${tx.type.name.toUpperCase()} ${tx.quantity} ${item.unit}',
                 );
               }
             },

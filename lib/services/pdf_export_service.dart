@@ -3,7 +3,6 @@ import 'package:flutter/material.dart' show BuildContext;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'file_download_service.dart';
 import '../models/advance_payment.dart';
 import '../models/attendance_record.dart';
 import '../models/employee.dart';
@@ -887,72 +886,15 @@ class PdfExportService {
   }
 
   // ===========================================================================
-  // 4. PRINTING, DOWNLOADING & SHARING UI HELPERS
+  // 4. PRINTING & SHARING UI HELPERS
   // ===========================================================================
 
-  /// Directly downloads and saves the generated PDF to the user's Downloads folder,
-  /// showing a floating SnackBar with an "OPEN FILE" action.
-  static Future<String?> downloadPdfAndNotify({
-    required BuildContext context,
-    required Uint8List bytes,
-    required String filename,
-    String? title,
-  }) async {
-    return FileDownloadService.downloadPdfAndNotify(
-      context,
-      bytes: bytes,
-      filename: filename,
-      title: title,
-    );
-  }
-
-  /// Directly saves binary PDF data to the system Downloads folder.
-  static Future<String?> downloadPdf({
-    required Uint8List bytes,
-    required String filename,
-  }) async {
-    return FileDownloadService.savePdfFile(
-      bytes: bytes,
-      filename: filename,
-    );
-  }
-
-  /// Displays the interactive export sheet with direct Download to Downloads,
-  /// Print layout preview, and Native Sharing options.
-  static void showPdfExportSheet({
-    required BuildContext context,
-    required Uint8List bytes,
-    required String filename,
-    required String documentTitle,
-    String? documentSubtitle,
-  }) {
-    FileDownloadService.showPdfExportSheet(
-      context,
-      bytes: bytes,
-      filename: filename,
-      documentTitle: documentTitle,
-      documentSubtitle: documentSubtitle,
-    );
-  }
-
-  /// Opens the system print dialog or in-app preview with sharing capabilities.
-  /// If [context] is provided, prompts the comprehensive download & print sheet.
+  /// Sends the PDF to system print dialog or in-app preview with sharing capabilities.
   static Future<void> printOrSharePdf({
     required Uint8List bytes,
     required String filename,
     BuildContext? context,
-    String? documentTitle,
   }) async {
-    if (context != null && context.mounted) {
-      showPdfExportSheet(
-        context: context,
-        bytes: bytes,
-        filename: filename,
-        documentTitle: documentTitle ?? 'PDF Document',
-      );
-      return;
-    }
-
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) async => bytes,
       name: filename,

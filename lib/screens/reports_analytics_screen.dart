@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/admin_provider.dart';
-import '../services/file_download_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
 
@@ -1219,122 +1218,44 @@ class _MonthlyExportPayrollSheetState
                 color: Colors.white,
                 border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
               ),
-              child: Row(
-                children: [
-                  // Secondary: Copy to Clipboard
-                  Expanded(
-                    flex: 4,
-                    child: SizedBox(
-                      height: 48,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF475569),
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        icon: const Icon(Icons.copy_all_rounded, size: 18),
-                        label: const FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'COPY',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        onPressed: _isLoading
-                            ? null
-                            : () async {
-                                await Clipboard.setData(ClipboardData(text: _generatedCsv));
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                  final monthName = AppDateUtils.getMonthName(_selectedMonthDate.month);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        '$monthName ${_selectedMonthDate.year} report copied! Ready to paste into Excel or Google Sheets.',
-                                      ),
-                                      backgroundColor: AppTheme.success,
-                                      duration: const Duration(seconds: 3),
-                                    ),
-                                  );
-                                }
-                              },
-                      ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 1.5,
+                    shadowColor: AppTheme.primary.withValues(alpha: 0.35),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.copy_all_rounded, size: 20),
+                  label: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'COPY CSV TO CLIPBOARD',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.3),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  // Primary: Download CSV to Downloads folder
-                  Expanded(
-                    flex: 6,
-                    child: SizedBox(
-                      height: 48,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 1.5,
-                          shadowColor: AppTheme.primary.withValues(alpha: 0.35),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        icon: const Icon(Icons.file_download_rounded, size: 20),
-                        label: const FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'DOWNLOAD CSV',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.3),
-                          ),
-                        ),
-                        onPressed: _isLoading
-                            ? null
-                            : () async {
-                                final monthName = AppDateUtils.getMonthName(_selectedMonthDate.month).toLowerCase();
-                                final year = _selectedMonthDate.year;
-                                final filename = 'monthly_attendance_report_${monthName}_$year.csv';
-                                final savedPath = await FileDownloadService.saveTextFile(
-                                  text: _generatedCsv,
-                                  filename: filename,
-                                );
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                  if (savedPath != null) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Row(
-                                          children: [
-                                            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Text(
-                                                'Downloaded: $filename to Downloads folder!',
-                                                style: const TextStyle(fontWeight: FontWeight.w600),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        backgroundColor: AppTheme.success,
-                                        duration: const Duration(seconds: 4),
-                                        behavior: SnackBarBehavior.floating,
-                                        action: SnackBarAction(
-                                          label: 'OPEN',
-                                          textColor: Colors.white,
-                                          onPressed: () => FileDownloadService.openFile(savedPath),
-                                        ),
-                                      ),
-                                    );
-                                  } else {
-                                    await Clipboard.setData(ClipboardData(text: _generatedCsv));
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('$filename copied to clipboard!'),
-                                        backgroundColor: AppTheme.success,
-                                      ),
-                                    );
-                                  }
-                                }
-                              },
-                      ),
-                    ),
-                  ),
-                ],
+                  onPressed: _isLoading
+                      ? null
+                      : () async {
+                          await Clipboard.setData(ClipboardData(text: _generatedCsv));
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                            final monthName = AppDateUtils.getMonthName(_selectedMonthDate.month);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '$monthName ${_selectedMonthDate.year} report copied! Ready to paste into Excel or Google Sheets.',
+                                ),
+                                backgroundColor: AppTheme.success,
+                                duration: const Duration(seconds: 3),
+                              ),
+                            );
+                          }
+                        },
+                ),
               ),
             ),
           ],
